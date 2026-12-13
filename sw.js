@@ -1,9 +1,24 @@
-const KEY="dolka-04f33e3daf3c84",FILES=["./barcode-licenses.txt","./dolka.svg","./icon-180.png","./icon-192.png","./icon-512.png","./index.html","./manifest.webmanifest","./sources.txt","./assets/barcode-B6KH3asM.js","./assets/index-CuOf3YGh.js","./assets/index-bnUOqzA0.css","./assets/onest-cyrillic-wght-normal-DayYxulF.woff2","./assets/onest-latin-wght-normal-Dun_Rd-l.woff2"];
+const KEY="dolka-e88070a284f45f",FILES=["./barcode-licenses.txt","./dolka.svg","./icon-180.png","./icon-192.png","./icon-512.png","./index.html","./manifest.webmanifest","./sources.txt","./assets/barcode-B6KH3asM.js","./assets/index-CH01waXW.css","./assets/index-CgiO_77x.js","./assets/onest-cyrillic-wght-normal-DayYxulF.woff2","./assets/onest-latin-wght-normal-Dun_Rd-l.woff2"];
 self.addEventListener('install', (event) =>
   event.waitUntil(
     (async () => {
       const cache = await caches.open(KEY)
-      await cache.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))
+      // A host can canonicalise index.html to the directory URL. A redirected
+      // Response cannot be replayed as a top-level navigation in all browsers.
+      const doc = await fetch('./index.html', { cache: 'reload', credentials: 'same-origin' })
+      const markup = await doc.text()
+      const main = FILES.find((f) => f.startsWith('./assets/index-') && f.endsWith('.js'))
+      if (!doc.ok || !main || !markup.includes(main)) throw new Error('Diary is not available')
+      await cache.addAll(
+        FILES.filter((f) => f !== './index.html').map(
+          (f) => new Request(f, { cache: 'reload', redirect: 'error' }),
+        ),
+      )
+      await cache.put(
+        './index.html',
+        new Response(markup, { headers: { 'Content-Type': 'text/html;charset=UTF-8' } }),
+      )
+      await self.skipWaiting()
     })(),
   ),
 )

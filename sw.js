@@ -1,4 +1,4 @@
-const KEY="dolka-e88070a284f45f",FILES=["./barcode-licenses.txt","./dolka.svg","./icon-180.png","./icon-192.png","./icon-512.png","./index.html","./manifest.webmanifest","./sources.txt","./assets/barcode-B6KH3asM.js","./assets/index-CH01waXW.css","./assets/index-CgiO_77x.js","./assets/onest-cyrillic-wght-normal-DayYxulF.woff2","./assets/onest-latin-wght-normal-Dun_Rd-l.woff2"];
+const KEY="dolka-29142851a6db84",FILES=["./barcode-licenses.txt","./dolka.svg","./icon-180.png","./icon-192.png","./icon-512.png","./index.html","./manifest.webmanifest","./sources.txt","./assets/barcode-B6KH3asM.js","./assets/index-BK7Ggzpp.js","./assets/index-Ca-xu_x4.css","./assets/onest-cyrillic-wght-normal-DayYxulF.woff2","./assets/onest-latin-wght-normal-Dun_Rd-l.woff2"];
 self.addEventListener('install', (event) =>
   event.waitUntil(
     (async () => {
@@ -34,6 +34,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url),
     base = self.registration.scope
   if (event.request.method !== 'GET' || !url.href.startsWith(base)) return
+  if (url.pathname.endsWith('.zip')) return
   const path =
     event.request.mode === 'navigate' ? './index.html' : './' + url.href.slice(base.length).split('?')[0]
   if (!FILES.includes(path)) return
